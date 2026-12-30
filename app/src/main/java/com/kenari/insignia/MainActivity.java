@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
   private int layoutIndex=0;
   private final String[] layouts={"Classic tvOS","Poster Focus","Grid View","Glass Dock","Minimal","Neon Cinema"};
   private final ArrayList<String> appOrder=new ArrayList<>();
-  private String homeProfile="Kenari";
+  private String homeProfile="Kenari";\n  private boolean cutoffLocked=false;\n  private static final int SCREEN_TIME_CHECK_MS=15000;\n  private Handler screenHandler=new Handler();\n  private Runnable screenCheck;\n  private static final String ZONE="America/Los_Angeles";\n  private static final String[] PROFILE_NAMES={"Baby Dave","Kenari","Mommy"};\n  private static final int[] CUTOFF_MINUTES={15*60,18*60,2*60};
   private static final int SCREEN_TIME_CHECK_MS=15000;
   private Handler screenHandler=new Handler();
   private Runnable screenCheck;
@@ -203,28 +203,56 @@ public class MainActivity extends Activity {
       appOrder.remove(app.pkg);int pos=appOrder.indexOf(apps.get(w).pkg);if(pos<0)pos=appOrder.size();appOrder.add(Math.min(pos,appOrder.size()),app.pkg);saveOrder();home();
     }).setNegativeButton("Cancel",null).show();
   }
+  private int profileIndex(String profile){for(int i=0;i<PROFILE_NAMES.length;i++)if(PROFILE_NAMES[i].equals(profile))return i;return -1;}
+  private boolean isCutoffActive(){
+    int p=profileIndex(homeProfile); if(p<0)return false;
+    Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
+    int cur=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
+    int cutoff=CUTOFF_MINUTES[p];
+    if(p==2){
+      int ext=getSharedPreferences("f40",0).getInt("mommyExtendedUntil",-1);
+      if(ext>=0)cutoff=ext;
+      return cur>=cutoff;
+    }
+    return cur>=cutoff;
+  }
+  private void showCutoffLock(){
+    cutoffLocked=true;init("HOUSEHOLD SCREEN-TIME CUTOFF");
+    TextView title=txt("SCREEN TIME\nIS OVER",38,Color.WHITE);
+    root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
+    String when=homeProfile.equals("Baby Dave")?"3:00 PM":homeProfile.equals("Kenari")?"6:00 PM":"2:00 AM";
+    TextView msg=txt(homeProfile+" • cutoff "+when+" Pacific",24,0xffb8d8ff);
+    root.addView(msg,new LinearLayout.LayoutParams(-1,90));
+    if("Mommy".equals(homeProfile)){
+      Button extend=new Button(this);extend.setText("MOMMY: EXTEND TO 4:00 AM");extend.setAllCaps(false);
+      extend.setOnClickListener(v->{getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",4*60).apply();cutoffLocked=false;home();});
+      root.addView(extend,new LinearLayout.LayoutParams(-1,64));
+    }
+    TextView note=txt("Only the selected in-app profile is locked. Fire OS parental controls are required for system-wide enforcement.",16,0xffaab4d0);
+    root.addView(note,new LinearLayout.LayoutParams(-1,80));
+    root.setFocusableInTouchMode(true);root.requestFocus();
+  }
+  private void startScreenTimeMonitor(){
+    if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);
+    screenCheck=()->{if(isCutoffActive())showCutoffLock();else if(cutoffLocked){cutoffLocked=false;home();}screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);};
+    screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);
+  }
+  @Override protected void onResume(){super.onResume();startScreenTimeMonitor();if(isCutoffActive())showCutoffLock();}
+  @Override protected void onPause(){super.onPause();if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);}
   private void screenTimeSettings(){
     String[] profiles={"Baby Dave — 3:00 PM PT","Kenari — 6:00 PM PT","Mommy — 2:00 AM PT"};
-    new AlertDialog.Builder(this).setTitle("Household screen-time cutoffs")
-      .setItems(profiles,(d,w)->{
-        homeProfile=PROFILE_NAMES[w];savePrefs();
-        if(w==2){
-          new AlertDialog.Builder(this).setTitle("Mommy cutoff")
-            .setMessage("Normal cutoff: 2:00 AM Pacific. Mommy may extend to 4:00 AM.")
-            .setPositiveButton("Extend to 4:00 AM",(x,y)->{
-              getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",4*60).apply();
-              Toast.makeText(this,"Mommy cutoff extended to 4:00 AM Pacific.",0).show();
-              home();
-            }).setNegativeButton("Keep 2:00 AM",(x,y)->{
-              getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();home();
-            }).show();
-        }else{
-          getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();
-          new AlertDialog.Builder(this).setTitle(PROFILE_NAMES[w])
-            .setMessage(cutoffDescription(w)+"\\nNo extensions are available for this profile.")
-            .setPositiveButton("Activate profile",(x,y)->home()).show();
-        }
-      }).setNegativeButton("Cancel",null).show();
+    new AlertDialog.Builder(this).setTitle("Household screen-time cutoffs").setItems(profiles,(d,w)->{
+      homeProfile=PROFILE_NAMES[w];savePrefs();
+      if(w==2){
+        new AlertDialog.Builder(this).setTitle("Mommy cutoff").setMessage("Normal cutoff: 2:00 AM Pacific. Mommy may extend to 4:00 AM.")
+          .setPositiveButton("Extend to 4:00 AM",(x,y)->{getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",4*60).apply();home();})
+          .setNegativeButton("Keep 2:00 AM",(x,y)->{getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();home();}).show();
+      }else{
+        getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();
+        new AlertDialog.Builder(this).setTitle(PROFILE_NAMES[w]).setMessage(w==0?"3:00 PM Pacific. No extension allowed.":"6:00 PM Pacific. No extension allowed.")
+          .setPositiveButton("Activate profile",(x,y)->home()).show();
+      }
+    }).setNegativeButton("Cancel",null).show();
   }
   @Override public boolean dispatchKeyEvent(KeyEvent e){
     if(e.getAction()==KeyEvent.ACTION_DOWN){if(e.getKeyCode()==KeyEvent.KEYCODE_HOME)return super.dispatchKeyEvent(e);if(e.getKeyCode()==KeyEvent.KEYCODE_BACK){home();return true;}if(e.getKeyCode()==KeyEvent.KEYCODE_MENU){if(selectedPackage!=null&&!selectedPackage.isEmpty()){try{ApplicationInfo ai=getPackageManager().getApplicationInfo(selectedPackage,0);appMenu(new AppInfo(ai.loadLabel(getPackageManager()).toString(),selectedPackage,ai.loadIcon(getPackageManager())));return true;}catch(Exception ignored){}}}}
