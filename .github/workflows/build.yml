@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Download latest repository source without Git checkout
+      - name: Download latest repository source
         run: |
           curl -L --fail --retry 3 "https://codeload.github.com/kenaridots340-cyber/TV-OS-launcher-/zip/refs/heads/main" -o source.zip
           mkdir source
@@ -20,6 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -28,16 +30,16 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           gradle --no-daemon --stacktrace assembleDebug
-      - name: Package latest source ZIP
+      - name: Package source ZIP
         run: |
           cd "$PROJECT_DIR"
           zip -qr "$GITHUB_WORKSPACE/Insignia-F40-tvOS-Custom-Edition-Source.zip" . -x '.git/*' '.gradle/*' '*/build/*'
-      - name: Upload APK and source ZIP
+      - name: Upload APK and ZIP
         uses: actions/upload-artifact@v4
         with:
           name: Insignia-F40-tvOS-Custom-Edition
           path: |
-            ${{ github.workspace }}/*/app/build/outputs/apk/debug/app-debug.apk
+            ${{ github.workspace }}/source/*/app/build/outputs/apk/debug/app-debug.apk
             Insignia-F40-tvOS-Custom-Edition-Source.zip
           if-no-files-found: error
           retention-days: 30
