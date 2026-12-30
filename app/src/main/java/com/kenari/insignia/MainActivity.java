@@ -136,9 +136,14 @@ public class MainActivity extends Activity {
     if(p<0)return false;
     Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
     int current=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
-    int start=CUTOFF_MINUTES[p];
-    int effective=start;
-    if(p==2)effective=getSharedPreferences("f40",0).getInt("mommyExtendedUntil",start);
+    int today=now.get(Calendar.DAY_OF_YEAR);
+    int effective=CUTOFF_MINUTES[p];
+    android.content.SharedPreferences prefs=getSharedPreferences("f40",0);
+    if(p==2){
+      int ext=prefs.getInt("mommyExtendedUntil",-1);
+      int extDay=prefs.getInt("mommyExtensionDay",-1);
+      if(extDay==today&&ext>=0)effective=ext;
+    }
     return current>=effective;
   }
   private int profileIndex(String name){
@@ -174,9 +179,8 @@ public class MainActivity extends Activity {
           Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
           int target=w==1?3*60:4*60;
           int current=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
-          if(current<2*60)target=24*60+target;
-          if(target>24*60+0){Toast.makeText(this,"Invalid extension.",0).show();return;}
-          getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",target).putLong("mommyExtensionDay",now.get(Calendar.DAY_OF_YEAR)).apply();
+          if(current>=2*60){Toast.makeText(this,"Extensions are for the cutoff window after 2:00 AM only.",0).show();return;}
+          getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",target).putInt("mommyExtensionDay",now.get(Calendar.DAY_OF_YEAR)).apply();
           Toast.makeText(this,"Mommy cutoff updated for tonight.",0).show();
         }else if(w==3){
           getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").remove("mommyExtensionDay").apply();
@@ -205,7 +209,7 @@ public class MainActivity extends Activity {
       getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",max).apply();
       cutoffLocked=false;home();
     });
-    if("Mommy".equals(homeProfile))root.addView(mommy,new LinearLayout.LayoutParams(-1,64));
+    if("Mommy".equals(homeProfile)){mommy.setText("MOMMY: EXTEND TO 3:00 AM / 4:00 AM");mommy.setOnClickListener(v->screenTimeSettings());root.addView(mommy,new LinearLayout.LayoutParams(-1,64));}
     Button exit=new Button(this);exit.setText("RETURN TO TV HOME");exit.setAllCaps(false);
     exit.setOnClickListener(v->{if(isCutoffActive())showCutoffLock();else{cutoffLocked=false;home();}});
     root.addView(exit,new LinearLayout.LayoutParams(-1,64));
