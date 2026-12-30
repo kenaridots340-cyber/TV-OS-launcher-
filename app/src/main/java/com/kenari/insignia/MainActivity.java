@@ -33,9 +33,7 @@ public class MainActivity extends Activity {
   private static final String ZONE="America/Los_Angeles";
   private static final String[] PROFILE_NAMES={"Baby Dave","Kenari","Mommy"};
   private static final int[] CUTOFF_MINUTES={15*60,18*60,2*60};
-  private static final int SCREEN_TIME_CHECK_MS=15000;
-  private Handler screenHandler=new Handler();
-  private Runnable screenCheck;
+
   
   private final String[] wallpaperNames={"Kia Neon City","Android 17 Bubble Glass","Samsung Crystal City","ONN Neon City","Good Things Ahead","Green Crystal Kia City","Custom Wallpaper"};
   private int wallpaperIndex=0;
@@ -55,7 +53,6 @@ public class MainActivity extends Activity {
     wallpaperIndex=p.getInt("wallpaper",0);
     homeProfile=p.getString("profile","Kenari");
     wallpaperIndex=Math.max(0,Math.min(wallpaperIndex,wallpaperNames.length-1));
-    try { customNames.putAll((HashMap<String,String>)p.getAll().getOrDefault("customNames",new HashMap<String,String>())); } catch(Exception ignored){}
     for(String k:p.getAll().keySet()){
       if(k.startsWith("name:"))customNames.put(k.substring(5),p.getString(k,""));
       if(k.startsWith("icon:"))try{customIcons.put(k.substring(5),Uri.parse(p.getString(k,"")));}catch(Exception ignored){}
@@ -67,7 +64,7 @@ public class MainActivity extends Activity {
   private void saveName(String pkg,String name){getSharedPreferences("f40",0).edit().putString("name:"+pkg,name).apply();}
   private void saveIcon(String pkg,Uri icon){getSharedPreferences("f40",0).edit().putString("icon:"+pkg,icon.toString()).apply();}
   private void saveHidden(String pkg,boolean value){getSharedPreferences("f40",0).edit().putBoolean("hidden:"+pkg,value).apply();}
-  private void saveOrder(){android.content.SharedPreferences.Editor e=getSharedPreferences("f40",0).edit();for(String k:e.getAll().keySet())if(k.startsWith("order:"))e.remove(k);for(int i=0;i<appOrder.size();i++)e.putInt("order:"+appOrder.get(i),i);e.apply();}
+  private void saveOrder(){android.content.SharedPreferences.Editor e=getSharedPreferences("f40",0).edit();for(int i=0;i<appOrder.size();i++)e.putInt("order:"+appOrder.get(i),i);e.apply();}
   private GradientDrawable shape(int color,int stroke,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);d.setStroke(2,stroke);return d;}
   private TextView txt(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextColor(color);t.setTextSize(size);t.setGravity(Gravity.CENTER);return t;}
   private void init(String title){
@@ -139,12 +136,10 @@ public class MainActivity extends Activity {
     if(p<0)return false;
     Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
     int current=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
-    int start=CUTOFF_HOUR[p]*60+CUTOFF_MINUTE[p];
-    int max=CUTOFF_MAX_HOUR[p]*60+CUTOFF_MAX_MINUTE[p];
+    int start=CUTOFF_MINUTES[p];
     int effective=start;
     if(p==2)effective=getSharedPreferences("f40",0).getInt("mommyExtendedUntil",start);
-    if(p==2 && current>=start && current<effective)return false;
-    return p==2 ? (current>=effective && current<start) : current>=start || current<start-720;
+    return current>=effective;
   }
   private int profileIndex(String name){
     for(int i=0;i<PROFILE_NAMES.length;i++)if(PROFILE_NAMES[i].equals(name))return i;
@@ -212,57 +207,7 @@ public class MainActivity extends Activity {
       appOrder.remove(app.pkg);int pos=appOrder.indexOf(apps.get(w).pkg);if(pos<0)pos=appOrder.size();appOrder.add(Math.min(pos,appOrder.size()),app.pkg);saveOrder();home();
     }).setNegativeButton("Cancel",null).show();
   }
-  private int profileIndex(String profile){for(int i=0;i<PROFILE_NAMES.length;i++)if(PROFILE_NAMES[i].equals(profile))return i;return -1;}
-  private boolean isCutoffActive(){
-    int p=profileIndex(homeProfile); if(p<0)return false;
-    Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
-    int cur=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
-    int cutoff=CUTOFF_MINUTES[p];
-    if(p==2){
-      int ext=getSharedPreferences("f40",0).getInt("mommyExtendedUntil",-1);
-      if(ext>=0)cutoff=ext;
-      return cur>=cutoff;
-    }
-    return cur>=cutoff;
-  }
-  private void showCutoffLock(){
-    cutoffLocked=true;init("HOUSEHOLD SCREEN-TIME CUTOFF");
-    TextView title=txt("SCREEN TIME\\nIS OVER",38,Color.WHITE);
-    root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
-    String when=homeProfile.equals("Baby Dave")?"3:00 PM":homeProfile.equals("Kenari")?"6:00 PM":"2:00 AM";
-    TextView msg=txt(homeProfile+" • cutoff "+when+" Pacific",24,0xffb8d8ff);
-    root.addView(msg,new LinearLayout.LayoutParams(-1,90));
-    if("Mommy".equals(homeProfile)){
-      Button extend=new Button(this);extend.setText("MOMMY: EXTEND TO 4:00 AM");extend.setAllCaps(false);
-      extend.setOnClickListener(v->{getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",4*60).apply();cutoffLocked=false;home();});
-      root.addView(extend,new LinearLayout.LayoutParams(-1,64));
-    }
-    TextView note=txt("Only the selected in-app profile is locked. Fire OS parental controls are required for system-wide enforcement.",16,0xffaab4d0);
-    root.addView(note,new LinearLayout.LayoutParams(-1,80));
-    root.setFocusableInTouchMode(true);root.requestFocus();
-  }
-  private void startScreenTimeMonitor(){
-    if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);
-    screenCheck=()->{if(isCutoffActive())showCutoffLock();else if(cutoffLocked){cutoffLocked=false;home();}screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);};
-    screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);
-  }
-  @Override protected void onResume(){super.onResume();startScreenTimeMonitor();if(isCutoffActive())showCutoffLock();}
-  @Override protected void onPause(){super.onPause();if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);}
-  private void screenTimeSettings(){
-    String[] profiles={"Baby Dave — 3:00 PM PT","Kenari — 6:00 PM PT","Mommy — 2:00 AM PT"};
-    new AlertDialog.Builder(this).setTitle("Household screen-time cutoffs").setItems(profiles,(d,w)->{
-      homeProfile=PROFILE_NAMES[w];savePrefs();
-      if(w==2){
-        new AlertDialog.Builder(this).setTitle("Mommy cutoff").setMessage("Normal cutoff: 2:00 AM Pacific. Mommy may extend to 4:00 AM.")
-          .setPositiveButton("Extend to 4:00 AM",(x,y)->{getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",4*60).apply();home();})
-          .setNegativeButton("Keep 2:00 AM",(x,y)->{getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();home();}).show();
-      }else{
-        getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();
-        new AlertDialog.Builder(this).setTitle(PROFILE_NAMES[w]).setMessage(w==0?"3:00 PM Pacific. No extension allowed.":"6:00 PM Pacific. No extension allowed.")
-          .setPositiveButton("Activate profile",(x,y)->home()).show();
-      }
-    }).setNegativeButton("Cancel",null).show();
-  }
+
   @Override public boolean dispatchKeyEvent(KeyEvent e){
     if(e.getAction()==KeyEvent.ACTION_DOWN){if(e.getKeyCode()==KeyEvent.KEYCODE_HOME)return super.dispatchKeyEvent(e);if(e.getKeyCode()==KeyEvent.KEYCODE_BACK){home();return true;}if(e.getKeyCode()==KeyEvent.KEYCODE_MENU){if(selectedPackage!=null&&!selectedPackage.isEmpty()){try{ApplicationInfo ai=getPackageManager().getApplicationInfo(selectedPackage,0);appMenu(new AppInfo(ai.loadLabel(getPackageManager()).toString(),selectedPackage,ai.loadIcon(getPackageManager())));return true;}catch(Exception ignored){}}}}
     return super.dispatchKeyEvent(e);
