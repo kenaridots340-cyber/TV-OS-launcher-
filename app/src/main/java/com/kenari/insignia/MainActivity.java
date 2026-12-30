@@ -222,14 +222,15 @@ public class MainActivity extends Activity {
   private void startScreenTimeMonitor(){
     if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);
     screenCheck=()->{
-      if(isCutoffActive()){showCutoffLock();}
-      else if(cutoffLocked){cutoffLocked=false;home();}
+      if(isCutoffActive()&&!cutoffLocked){showCutoffLock();}
+      else if(!isCutoffActive()&&cutoffLocked){cutoffLocked=false;home();}
       screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);
     };
     screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);
   }
   @Override protected void onResume(){super.onResume();startScreenTimeMonitor();if(isCutoffActive())showCutoffLock();}
   @Override protected void onPause(){super.onPause();if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);}
+  @Override protected void onDestroy(){super.onDestroy();if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);}
   private void addTool(LinearLayout row,String title,Runnable r){Button b=new Button(this);b.setText(title);b.setTextSize(10);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setBackground(shape(0xff101e43,violet,18));b.setOnClickListener(v->r.run());row.addView(b,new LinearLayout.LayoutParams(0,-1,1));}
   private void layoutPicker(){new AlertDialog.Builder(this).setTitle("Choose Home Layout").setSingleChoiceItems(layouts,layoutIndex,(d,w)->{layoutIndex=w;layout=layouts[w];savePrefs();d.dismiss();home();}).setNegativeButton("Cancel",null).show();}
   private void wallpaperPicker(){
