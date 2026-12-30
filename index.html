@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insignia F40 · tvOS 27.2 Custom Edition</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#05091b;color:#eef7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 5%,#172d68,#090c25 48%,#030611);min-height:100vh}
+header{padding:24px 5vw;border-bottom:1px solid #31518b;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:clamp(1.3rem,3vw,2.1rem);font-weight:800;letter-spacing:.08em}.brand em{color:#43caff;font-style:normal}
+main{max-width:1240px;margin:auto;padding:28px 24px 64px}
+.hero{border:1px solid #387fbd;border-radius:24px;overflow:hidden;box-shadow:0 0 32px #007bff38}
+.hero img{width:100%;height:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+nav a,.card{border:1px solid #3965a2;color:#e9f6ff;text-decoration:none;border-radius:14px;padding:12px 18px;background:#101b3c}
+nav a:hover,.card:hover{border-color:#3fe3ff;box-shadow:0 0 18px #14cfff55}
+section{padding:24px 0;border-bottom:1px solid #233961;scroll-margin-top:18px}
+h2{color:#79dfff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{display:block;min-height:108px}.card strong{display:block;font-size:1.1rem;margin-bottom:8px}.muted{color:#b6caed}
+footer{padding:24px 5vw;color:#a9bedf;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="brand">INSIGNIA <em>F40</em> · tvOS 27.2 Custom Edition</div><div>1080p Full HD · Fire TV launcher concept</div></header>
+<main>
+<div class="hero"><img src="assets/insignia-f40-clickable.svg" alt="Clickable Insignia F40 tvOS-inspired screen design"></div>
+<nav aria-label="Project sections">
+<a href="#tv">TV &amp; Streaming</a><a href="#browser">Browser</a><a href="#photos">Photos</a><a href="#apps">Apps</a><a href="#kia">Kia theme</a><a href="#settings">Settings</a>
+</nav>
+<section id="tv"><h2>TV &amp; Streaming</h2><div class="grid"><a class="card" href="#apps"><strong>Streaming hub</strong><span class="muted">Shortcut area for installed streaming apps.</span></a></div></section>
+<section id="browser"><h2>Cyber Browser</h2><div class="grid"><a class="card" href="https://www.google.com/"><strong>Google Search ↗</strong><span class="muted">Opens Google in the device browser.</span></a><a class="card" href="https://www.youtube.com/"><strong>YouTube ↗</strong><span class="muted">Open YouTube.</span></a></div><p class="muted">The graphic represents the browser concept. A real browser requires an Android WebView/browser component in the APK.</p></section>
+<section id="photos"><h2>Photos &amp; Wallpapers</h2><p class="muted">The visual direction uses the newest uploaded Android 17 bubble wallpaper: cyan, blue, violet and magenta glass-like bubbles. More wallpaper artwork can be added as repository image assets.</p></section>
+<section id="apps"><h2>Apps</h2><div class="grid"><a class="card" href="https://www.amazon.com/gp/video/storefront"><strong>Prime Video ↗</strong><span class="muted">Streaming shortcut.</span></a><a class="card" href="https://www.netflix.com/"><strong>Netflix ↗</strong><span class="muted">Streaming shortcut.</span></a><a class="card" href="https://www.disneyplus.com/"><strong>Disney+ ↗</strong><span class="muted">Streaming shortcut.</span></a></div></section>
+<section id="kia"><h2>Kia City Theme</h2><p class="muted">The featured household vehicle theme is the Jet Black 2012 Kia Carnival / Kia Sedona, presented as a car in the custom artwork.</p></section>
+<section id="wallpapers"><h2>Wallpaper Gallery</h2><p class="muted">Future gallery slots: Kia neon city, crystal city, ONN Neon City, Good Things Ahead, and Android 17 bubble artwork.</p></section>
+<section id="settings"><h2>Settings</h2><p class="muted">Design preview only. Display, network, installed-app management and system settings require implementation in the Android TV app.</p></section>
+</main>
+<footer>Clickable project concept · Android TV / Fire TV target · Not Apple tvOS and not an installable APK yet.</footer>
+</body></html>
