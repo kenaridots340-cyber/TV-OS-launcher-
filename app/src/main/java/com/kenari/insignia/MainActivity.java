@@ -29,9 +29,9 @@ public class MainActivity extends Activity {
   private static final int SCREEN_TIME_CHECK_MS=15000;
   private Handler screenHandler=new Handler();
   private Runnable screenCheck;
-  private final int[] wallpapers={0xff07152d,0xff16103d,0xff07152d,0xff16103d,0xff14142c,0xff092e38};
+  
   private final String[] wallpaperNames={"Kia Neon City","Android 17 Bubble Glass","Samsung Crystal City","ONN Neon City","Good Things Ahead","Green Crystal Kia City","Custom Wallpaper"};
-  private int wallpaperIndex=0;
+  private int wallpaperIndex=0;\n  private final int[] wallpaperColors={0xff101c48,0xff15265b,0xff06264a,0xff29104c,0xff101a44,0xff073548};
   private final HashMap<String,String> customNames=new HashMap<>();
   private final HashMap<String,Uri> customIcons=new HashMap<>();
   private final HashSet<String> hidden=new HashSet<>();
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
   }
   private void home(){
     init("TUESDAY  •  1080p FULL HD  •  "+layout);
-    ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){}}else{bg.setImageDrawable(null);}bg.setBackground(shape(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)],cyan,26));bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.70f);
+    ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){}}else{bg.setImageDrawable(null);}bg.setBackground(shape(wallpaperColors[Math.min(wallpaperIndex,wallpaperColors.length-1)],cyan,26));bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.70f);
     FrameLayout hero=new FrameLayout(this);hero.setBackground(shape(0xff081635,cyan,26));FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,0);hp.height=0;
     LinearLayout.LayoutParams hparams=new LinearLayout.LayoutParams(-1,0,1);hparams.bottomMargin=12;
     TextView heroText=txt("KIA\n2012 CARNIVAL  /  SEDONA\nJET BLACK  •  NEON CITY",30,Color.WHITE);
@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
     String[] rules={"3:00 PM Pacific — no extension","6:00 PM Pacific — no extension","2:00 AM Pacific — may extend to 4:00 AM"};
     new AlertDialog.Builder(this).setTitle("Household screen-time cutoffs").setItems(profiles,(d,w)->{
       homeProfile=profiles[w];savePrefs();
-      new AlertDialog.Builder(this).setTitle(profiles[w]).setMessage(rules[w]+"\\n\\nThis launcher can display reminders and enforce its own app overlay only while running. Fire OS system-wide lock enforcement requires parent/device controls; an ordinary launcher cannot reliably lock the entire TV or override system Home.").setPositiveButton("OK",null).show();
+      new AlertDialog.Builder(this).setTitle(profiles[w]).setMessage(rules[w]+"\\n\\nSet this as the active profile for the launcher. A third-party Fire TV launcher cannot enforce system-wide screen lock or block the system Home key; use Amazon parental controls / device restrictions for an actual household cutoff.").setPositiveButton("OK",null).show();
     }).setNegativeButton("Cancel",null).show();
   }
   @Override public boolean dispatchKeyEvent(KeyEvent e){
