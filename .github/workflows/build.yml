@@ -9,11 +9,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Download repository source through GitHub API
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/f40-source
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/kenaridots340-cyber/TV-OS-launcher-/zipball/main -o /tmp/f40-source.zip
+          unzip -q /tmp/f40-source.zip -d /tmp/f40-source
+          ROOT="$(find /tmp/f40-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          cp -a "$ROOT"/. .
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -26,7 +30,7 @@ jobs:
       - name: Compile installable Android TV APK
         run: gradle --no-daemon assembleDebug
       - name: Package source
-        run: zip -qr Insignia-F40-tvOS-Custom-Edition-Source.zip . -x '.git/*' '.gradle/*' '*/build/*'
+        run: zip -qr Insignia-F40-tvOS-Custom-Edition-Source.zip . -x '.git/*' '.gradle/*' '*/build/*' 'Insignia-F40-tvOS-Custom-Edition-Source.zip'
       - name: Upload APK and ZIP
         uses: actions/upload-artifact@v4
         with:
