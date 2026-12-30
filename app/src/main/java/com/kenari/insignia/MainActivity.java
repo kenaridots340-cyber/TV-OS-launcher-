@@ -25,13 +25,21 @@ public class MainActivity extends Activity {
   private int layoutIndex=0;
   private final String[] layouts={"Classic tvOS","Poster Focus","Grid View","Glass Dock","Minimal","Neon Cinema"};
   private final ArrayList<String> appOrder=new ArrayList<>();
-  private String homeProfile="Kenari";\n  private boolean cutoffLocked=false;\n  private static final int SCREEN_TIME_CHECK_MS=15000;\n  private Handler screenHandler=new Handler();\n  private Runnable screenCheck;\n  private static final String ZONE="America/Los_Angeles";\n  private static final String[] PROFILE_NAMES={"Baby Dave","Kenari","Mommy"};\n  private static final int[] CUTOFF_MINUTES={15*60,18*60,2*60};
+  private String homeProfile="Kenari";
+  private boolean cutoffLocked=false;
+  private static final int SCREEN_TIME_CHECK_MS=15000;
+  private Handler screenHandler=new Handler();
+  private Runnable screenCheck;
+  private static final String ZONE="America/Los_Angeles";
+  private static final String[] PROFILE_NAMES={"Baby Dave","Kenari","Mommy"};
+  private static final int[] CUTOFF_MINUTES={15*60,18*60,2*60};
   private static final int SCREEN_TIME_CHECK_MS=15000;
   private Handler screenHandler=new Handler();
   private Runnable screenCheck;
   
   private final String[] wallpaperNames={"Kia Neon City","Android 17 Bubble Glass","Samsung Crystal City","ONN Neon City","Good Things Ahead","Green Crystal Kia City","Custom Wallpaper"};
-  private int wallpaperIndex=0;\n  private final int[] wallpaperColors={0xff101c48,0xff15265b,0xff06264a,0xff29104c,0xff101a44,0xff073548};
+  private int wallpaperIndex=0;
+  private final int[] wallpaperColors={0xff101c48,0xff15265b,0xff06264a,0xff29104c,0xff101a44,0xff073548};
   private final HashMap<String,String> customNames=new HashMap<>();
   private final HashMap<String,Uri> customIcons=new HashMap<>();
   private final HashSet<String> hidden=new HashSet<>();
@@ -45,7 +53,8 @@ public class MainActivity extends Activity {
     android.content.SharedPreferences p=getSharedPreferences("f40",0);
     layoutIndex=p.getInt("layout",0);layout=layouts[Math.max(0,Math.min(layoutIndex,5))];
     wallpaperIndex=p.getInt("wallpaper",0);
-    homeProfile=p.getString("profile","Kenari");\n    wallpaperIndex=Math.max(0,Math.min(wallpaperIndex,wallpaperNames.length-1));
+    homeProfile=p.getString("profile","Kenari");
+    wallpaperIndex=Math.max(0,Math.min(wallpaperIndex,wallpaperNames.length-1));
     try { customNames.putAll((HashMap<String,String>)p.getAll().getOrDefault("customNames",new HashMap<String,String>())); } catch(Exception ignored){}
     for(String k:p.getAll().keySet()){
       if(k.startsWith("name:"))customNames.put(k.substring(5),p.getString(k,""));
@@ -72,7 +81,9 @@ public class MainActivity extends Activity {
     ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){}}else{bg.setImageDrawable(null);}bg.setBackground(shape(wallpaperColors[Math.min(wallpaperIndex,wallpaperColors.length-1)],cyan,26));bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.70f);
     FrameLayout hero=new FrameLayout(this);hero.setBackground(shape(0xff081635,cyan,26));FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,0);hp.height=0;
     LinearLayout.LayoutParams hparams=new LinearLayout.LayoutParams(-1,0,1);hparams.bottomMargin=12;
-    TextView heroText=txt("KIA\n2012 CARNIVAL  /  SEDONA\nJET BLACK  •  NEON CITY",30,Color.WHITE);
+    TextView heroText=txt("KIA
+2012 CARNIVAL  /  SEDONA
+JET BLACK  •  NEON CITY",30,Color.WHITE);
     hero.addView(bg,new FrameLayout.LayoutParams(-1,-1));hero.addView(heroText,new FrameLayout.LayoutParams(-1,-1));root.addView(hero,hparams);
     TextView section=txt("FAVORITES  •  HOLD OK / SELECT FOR APP OPTIONS",14,cyan);root.addView(section,new LinearLayout.LayoutParams(-1,32));
     rowsHost=new LinearLayout(this);rowsHost.setOrientation(1);root.addView(rowsHost,new LinearLayout.LayoutParams(-1,0,1));
@@ -144,12 +155,14 @@ public class MainActivity extends Activity {
   private String cutoffDescription(int p){
     String[] times={"3:00 PM","6:00 PM","2:00 AM"};
     String[] limits={"No extension permitted","No extension permitted","Mommy may extend to 4:00 AM"};
-    return times[p]+" Pacific time\\n"+limits[p];
+    return times[p]+" Pacific time\
+"+limits[p];
   }
   private void showCutoffLock(){
     cutoffLocked=true;
     init("HOUSEHOLD SCREEN-TIME CUTOFF");
-    TextView title=txt("SCREEN TIME\nIS OVER",36,Color.WHITE);
+    TextView title=txt("SCREEN TIME
+IS OVER",36,Color.WHITE);
     root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
     TextView msg=txt(homeProfile+" • "+cutoffDescription(Math.max(0,profileIndex(homeProfile))),22,0xffb8d8ff);
     root.addView(msg,new LinearLayout.LayoutParams(-1,90));
@@ -218,7 +231,8 @@ public class MainActivity extends Activity {
   }
   private void showCutoffLock(){
     cutoffLocked=true;init("HOUSEHOLD SCREEN-TIME CUTOFF");
-    TextView title=txt("SCREEN TIME\nIS OVER",38,Color.WHITE);
+    TextView title=txt("SCREEN TIME
+IS OVER",38,Color.WHITE);
     root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
     String when=homeProfile.equals("Baby Dave")?"3:00 PM":homeProfile.equals("Kenari")?"6:00 PM":"2:00 AM";
     TextView msg=txt(homeProfile+" • cutoff "+when+" Pacific",24,0xffb8d8ff);
