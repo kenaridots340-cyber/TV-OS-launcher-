@@ -144,6 +144,11 @@ public class MainActivity extends Activity {
       int extDay=prefs.getInt("mommyExtensionDay",-1);
       if(extDay==today&&ext>=0)effective=ext;
     }
+    int extDay=prefs.getInt("mommyExtensionDay",-1);
+    if(p==2&&extDay==today) {
+      int ext=prefs.getInt("mommyExtendedUntil",effective);
+      return current>=ext;
+    }
     return current>=effective;
   }
   private int profileIndex(String name){
@@ -161,36 +166,35 @@ public class MainActivity extends Activity {
     final int[] selected={Math.max(0,profileIndex(homeProfile))};
     new AlertDialog.Builder(this).setTitle("Screen-time profiles")
       .setSingleChoiceItems(profileNames,selected[0],(d,w)->selected[0]=w)
-      .setPositiveButton("Open profile",(d,w)->{
-        homeProfile=profileNames[selected[0]];
-        getSharedPreferences("f40",0).edit().putString("profile",homeProfile).apply();
-        showProfileControls();
-      }).setNegativeButton("Close",null).show();
+      .setPositiveButton("Open profile",(d,w)->{homeProfile=profileNames[selected[0]];getSharedPreferences("f40",0).edit().putString("profile",homeProfile).apply();showProfileControls();})
+      .setNegativeButton("Close",null).show();
   }
   private void showProfileControls(){
     int p=Math.max(0,profileIndex(homeProfile));
     String[] rows;
-    if(p==0)rows=new String[]{"Baby Dave cutoff: 3:00 PM Pacific","Extensions: disabled","Change profile"};
-    else if(p==1)rows=new String[]{"Kenari cutoff: 6:00 PM Pacific","Extensions: disabled","Change profile"};
-    else rows=new String[]{"Mommy cutoff: 2:00 AM Pacific","Extend tonight to 3:00 AM","Extend tonight to 4:00 AM","Clear extension","Change profile"};
+    if(p==0)rows=new String[]{"Baby Dave cutoff: 3:00 PM Pacific","Extensions: disabled"};
+    else if(p==1)rows=new String[]{"Kenari cutoff: 6:00 PM Pacific","Extensions: disabled"};
+    else rows=new String[]{"Mommy cutoff: 2:00 AM Pacific","Extend until 3:00 AM","Extend until 4:00 AM","Clear extension"};
     new AlertDialog.Builder(this).setTitle("Household Screen Time — "+homeProfile).setItems(rows,(d,w)->{
       if(p==2){
         if(w==1||w==2){
           Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
           int target=w==1?3*60:4*60;
           int current=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
-          if(current>=2*60){Toast.makeText(this,"Extensions are for the cutoff window after 2:00 AM only.",0).show();return;}
-          getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",target).putInt("mommyExtensionDay",now.get(Calendar.DAY_OF_YEAR)).apply();
-          Toast.makeText(this,"Mommy cutoff updated for tonight.",0).show();
+          int day=now.get(Calendar.DAY_OF_YEAR);
+          int targetDay=day;
+          if(current>=2*60){targetDay=(day%now.getActualMaximum(Calendar.DAY_OF_YEAR))+1;}
+          getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",target).putInt("mommyExtensionDay",targetDay).apply();
+          Toast.makeText(this,"Mommy extension saved.",0).show();
         }else if(w==3){
           getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").remove("mommyExtensionDay").apply();
-        }else screenTimeSettings();
-      }else if(w==2)screenTimeSettings();
-      else Toast.makeText(this,"This profile's cutoff is locked by Mommy.",0).show();
-      showProfileControlsRefresh();
+        }
+      } else {
+        Toast.makeText(this,"This profile is locked. Mommy controls its cutoff.",0).show();
+      }
+      screenTimeSettings();
     }).setNegativeButton("Done",null).show();
   }
-  private void showProfileControlsRefresh(){new AlertDialog.Builder(this).setTitle("Saved schedule").setMessage("Baby Dave: 3:00 PM Pacific — no extensions\\nKenari: 6:00 PM Pacific — no extensions\\nMommy: 2:00 AM Pacific — extension up to 4:00 AM").setPositiveButton("OK",null).show();}
   private void showCutoffLock(){
     cutoffLocked=true;
     init("HOUSEHOLD SCREEN-TIME CUTOFF");
