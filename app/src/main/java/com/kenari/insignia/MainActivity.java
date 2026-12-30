@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
   private String layout="Classic tvOS";
   private int layoutIndex=0;
   private final String[] layouts={"Classic tvOS","Poster Focus","Grid View","Glass Dock","Minimal","Neon Cinema"};
-  private final int[] wallpapers={R.drawable.wallpaper_kia,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_kia,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_green};
+  private final int[] wallpapers={0xff07152d,0xff16103d,0xff07152d,0xff16103d,0xff14142c,0xff092e38};
   private final String[] wallpaperNames={"Kia Neon City","Android 17 Bubble Glass","Samsung Crystal City","ONN Neon City","Good Things Ahead","Green Crystal Kia City"};
   private int wallpaperIndex=0;
   private final HashMap<String,String> customNames=new HashMap<>();
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
   }
   private void home(){
     init("TUESDAY  •  1080p FULL HD  •  "+layout);
-    ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){bg.setImageResource(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)]);}}else bg.setImageResource(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)]);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.48f);
+    ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){}}else{bg.setImageDrawable(null);}bg.setBackground(shape(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)],cyan,26));bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.70f);
     FrameLayout hero=new FrameLayout(this);hero.setBackground(shape(0xff081635,cyan,26));FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,0);hp.height=0;
     LinearLayout.LayoutParams hparams=new LinearLayout.LayoutParams(-1,0,1);hparams.bottomMargin=12;
     TextView heroText=txt("KIA\n2012 CARNIVAL  /  SEDONA\nJET BLACK  •  NEON CITY",30,Color.WHITE);
