@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
   private TextView info;
   private final int cyan=0xff29dfff, violet=0xff9b55ff, dark=0xee080d23;
 
-  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);getWindow().getDecorView().setSystemUiVisibility(5894|1024|512);loadPrefs();home();}
+  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);getWindow().getDecorView().setSystemUiVisibility(5894|1024|512);loadPrefs();if(getIntent().getBooleanExtra("openScreenTime",false)){screenTimeSettings();}else home();}
   private void loadPrefs(){
     android.content.SharedPreferences p=getSharedPreferences("f40",0);
     layoutIndex=p.getInt("layout",0);layout=layouts[Math.max(0,Math.min(layoutIndex,5))];
