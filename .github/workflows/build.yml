@@ -13,7 +13,7 @@ jobs:
         run: |
           curl -L --fail --retry 3 "https://codeload.github.com/kenaridots340-cyber/TV-OS-launcher-/zip/refs/heads/main" -o repo.zip
           mkdir src && unzip -q repo.zip -d src
-          echo "ROOT_DIR=$PWD/$(find "$PWD/src" -mindepth 1 -maxdepth 1 -type d -printf '%f')" >> "$GITHUB_ENV"
+          echo "ROOT_DIR=$(find "$PWD/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
