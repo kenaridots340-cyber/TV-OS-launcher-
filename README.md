@@ -1,12 +1,24 @@
-# Insignia F40 — tvOS 27.2 Custom Edition
+# Insignia F40 — tvOS-inspired Android TV launcher
 
-[![Open the clickable home screen](docs/insignia-f40-clickable.svg)](index.html)
+## Version 27.3
+This is a native Android/Fire TV launcher inspired by the supplied design references. It is not Apple tvOS and cannot replace the Fire OS system shell unless the device firmware exposes a supported default Home selection.
 
-**[Open the clickable project preview](index.html)**
+## Household screen-time profile feature
+Configured Pacific-time schedules:
+- Baby Dave: 3:00 PM, no extension.
+- Kenari: 6:00 PM, no extension.
+- Mommy: 2:00 AM, with an in-app extension setting up to 4:00 AM.
 
-Android TV / Fire TV launcher inspired by the supplied Insignia F40 artwork. Includes a remote-friendly home screen, launcher shortcuts, a wallpaper gallery screen, settings screen, and a built-in Android WebView browser with Google Search/address entry/back/forward navigation. Designed for a 1920 × 1080 Full HD presentation. The Jet Black 2012 Kia Carnival / Kia Sedona is represented as the household car.
+The 27.3 app implements an in-launcher cutoff screen with a periodic foreground check and Mommy-only extension control. **This is not system-wide enforcement.** Android/Fire OS does not let an ordinary third-party launcher forcibly lock the entire device, stop other apps, or reliably seize the Home button. A real household-wide cutoff must also be configured in Fire TV/Amazon parental controls or a parent-managed device-control feature. Do not treat the in-app lock as a substitute for OS-level parental controls.
 
-## Build
-GitHub **Actions → Build Insignia F40 APK → Run workflow**. The workflow compiles `app-debug.apk` and creates a source ZIP, then uploads both as the `Insignia-F40-tvOS-Custom-Edition` artifact. The APK uses Android's standard debug signing and is for personal testing.
+## Other features
+- Six selectable launcher layouts.
+- Installed TV app discovery and launching.
+- Remote focus navigation and app long-press menu.
+- Rename, hide, move and custom icon assignments.
+- Custom wallpaper import via Android document picker.
+- Launcher settings and Android TV settings shortcuts.
+- Android TV / Fire TV target, Full HD interface.
 
-Target: Android TV / Fire TV, API 23+. Fire OS remains installed. Whether the launcher can become the default HOME app is device/firmware-dependent. This is not Apple's tvOS and cannot install on Apple TV HD. The browser uses Android System WebView, not Safari or Apple's WebKit engine. Some app tiles require the corresponding Android package to be installed.
+## Build and release
+GitHub Actions builds a debug-signed test APK and source ZIP. On success, the workflow publishes both as assets for GitHub Release tag `27.3`. Debug signing is suitable for sideload testing, not a trusted public production distribution.
