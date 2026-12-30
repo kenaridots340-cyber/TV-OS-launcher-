@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
   private String layout="Classic tvOS";
   private int layoutIndex=0;
   private final String[] layouts={"Classic tvOS","Poster Focus","Grid View","Glass Dock","Minimal","Neon Cinema"};
-  private final int[] wallpapers={R.drawable.wallpaper_kia,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_crystal,R.drawable.wallpaper_onn,R.drawable.wallpaper_good,R.drawable.wallpaper_green};
+  private final int[] wallpapers={R.drawable.wallpaper_kia,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_kia,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_bubbles,R.drawable.wallpaper_green};
   private final String[] wallpaperNames={"Kia Neon City","Android 17 Bubble Glass","Samsung Crystal City","ONN Neon City","Good Things Ahead","Green Crystal Kia City"};
   private int wallpaperIndex=0;
   private final HashMap<String,String> customNames=new HashMap<>();
