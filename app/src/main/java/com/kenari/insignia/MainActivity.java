@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     android.content.SharedPreferences p=getSharedPreferences("f40",0);
     layoutIndex=p.getInt("layout",0);layout=layouts[Math.max(0,Math.min(layoutIndex,5))];
     wallpaperIndex=p.getInt("wallpaper",0);
-    homeProfile=p.getString("profile","Kenari");
+    homeProfile=p.getString("profile","Kenari");\n    wallpaperIndex=Math.max(0,Math.min(wallpaperIndex,wallpaperNames.length-1));
     try { customNames.putAll((HashMap<String,String>)p.getAll().getOrDefault("customNames",new HashMap<String,String>())); } catch(Exception ignored){}
     for(String k:p.getAll().keySet()){
       if(k.startsWith("name:"))customNames.put(k.substring(5),p.getString(k,""));
@@ -125,6 +125,62 @@ public class MainActivity extends Activity {
     }).show();
   }
   private void renameApp(AppInfo a){EditText e=new EditText(this);e.setText(a.name);new AlertDialog.Builder(this).setTitle("Rename app").setView(e).setPositiveButton("Save",(d,w)->{customNames.put(a.pkg,e.getText().toString());saveName(a.pkg,e.getText().toString());home();}).setNegativeButton("Cancel",null).show();}
+  private boolean isCutoffActive(){
+    int p=profileIndex(homeProfile);
+    if(p<0)return false;
+    Calendar now=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
+    int current=now.get(Calendar.HOUR_OF_DAY)*60+now.get(Calendar.MINUTE);
+    int start=CUTOFF_HOUR[p]*60+CUTOFF_MINUTE[p];
+    int max=CUTOFF_MAX_HOUR[p]*60+CUTOFF_MAX_MINUTE[p];
+    int effective=start;
+    if(p==2)effective=getSharedPreferences("f40",0).getInt("mommyExtendedUntil",start);
+    if(p==2 && current>=start && current<effective)return false;
+    return p==2 ? (current>=effective && current<start) : current>=start || current<start-720;
+  }
+  private int profileIndex(String name){
+    for(int i=0;i<PROFILE_NAMES.length;i++)if(PROFILE_NAMES[i].equals(name))return i;
+    return -1;
+  }
+  private String cutoffDescription(int p){
+    String[] times={"3:00 PM","6:00 PM","2:00 AM"};
+    String[] limits={"No extension permitted","No extension permitted","Mommy may extend to 4:00 AM"};
+    return times[p]+" Pacific time\\n"+limits[p];
+  }
+  private void showCutoffLock(){
+    cutoffLocked=true;
+    init("HOUSEHOLD SCREEN-TIME CUTOFF");
+    TextView title=txt("SCREEN TIME\nIS OVER",36,Color.WHITE);
+    root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
+    TextView msg=txt(homeProfile+" • "+cutoffDescription(Math.max(0,profileIndex(homeProfile))),22,0xffb8d8ff);
+    root.addView(msg,new LinearLayout.LayoutParams(-1,90));
+    Button mommy=new Button(this);
+    mommy.setText("MOMMY: EXTEND TO 4:00 AM");
+    mommy.setAllCaps(false);
+    mommy.setOnClickListener(v->{
+      if(!"Mommy".equals(homeProfile)){Toast.makeText(this,"Only Mommy can extend this cutoff.",0).show();return;}
+      Calendar n=Calendar.getInstance(TimeZone.getTimeZone(ZONE));
+      int start=2*60;
+      int max=4*60;
+      getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",max).apply();
+      cutoffLocked=false;home();
+    });
+    if("Mommy".equals(homeProfile))root.addView(mommy,new LinearLayout.LayoutParams(-1,64));
+    Button exit=new Button(this);exit.setText("RETURN TO TV HOME");exit.setAllCaps(false);
+    exit.setOnClickListener(v->{if(isCutoffActive())showCutoffLock();else{cutoffLocked=false;home();}});
+    root.addView(exit,new LinearLayout.LayoutParams(-1,64));
+    root.setFocusableInTouchMode(true);root.requestFocus();
+  }
+  private void startScreenTimeMonitor(){
+    if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);
+    screenCheck=()->{
+      if(isCutoffActive()){showCutoffLock();}
+      else if(cutoffLocked){cutoffLocked=false;home();}
+      screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);
+    };
+    screenHandler.postDelayed(screenCheck,SCREEN_TIME_CHECK_MS);
+  }
+  @Override protected void onResume(){super.onResume();startScreenTimeMonitor();if(isCutoffActive())showCutoffLock();}
+  @Override protected void onPause(){super.onPause();if(screenCheck!=null)screenHandler.removeCallbacks(screenCheck);}
   private void addTool(LinearLayout row,String title,Runnable r){Button b=new Button(this);b.setText(title);b.setTextSize(10);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setBackground(shape(0xff101e43,violet,18));b.setOnClickListener(v->r.run());row.addView(b,new LinearLayout.LayoutParams(0,-1,1));}
   private void layoutPicker(){new AlertDialog.Builder(this).setTitle("Choose Home Layout").setSingleChoiceItems(layouts,layoutIndex,(d,w)->{layoutIndex=w;layout=layouts[w];savePrefs();d.dismiss();home();}).setNegativeButton("Cancel",null).show();}
   private void wallpaperPicker(){
@@ -148,12 +204,27 @@ public class MainActivity extends Activity {
     }).setNegativeButton("Cancel",null).show();
   }
   private void screenTimeSettings(){
-    String[] profiles={"Baby Dave","Kenari","Mommy"};
-    String[] rules={"3:00 PM Pacific — no extension","6:00 PM Pacific — no extension","2:00 AM Pacific — may extend to 4:00 AM"};
-    new AlertDialog.Builder(this).setTitle("Household screen-time cutoffs").setItems(profiles,(d,w)->{
-      homeProfile=profiles[w];savePrefs();
-      new AlertDialog.Builder(this).setTitle(profiles[w]).setMessage(rules[w]+"\\n\\nSet this as the active profile for the launcher. A third-party Fire TV launcher cannot enforce system-wide screen lock or block the system Home key; use Amazon parental controls / device restrictions for an actual household cutoff.").setPositiveButton("OK",null).show();
-    }).setNegativeButton("Cancel",null).show();
+    String[] profiles={"Baby Dave — 3:00 PM PT","Kenari — 6:00 PM PT","Mommy — 2:00 AM PT"};
+    new AlertDialog.Builder(this).setTitle("Household screen-time cutoffs")
+      .setItems(profiles,(d,w)->{
+        homeProfile=PROFILE_NAMES[w];savePrefs();
+        if(w==2){
+          new AlertDialog.Builder(this).setTitle("Mommy cutoff")
+            .setMessage("Normal cutoff: 2:00 AM Pacific. Mommy may extend to 4:00 AM.")
+            .setPositiveButton("Extend to 4:00 AM",(x,y)->{
+              getSharedPreferences("f40",0).edit().putInt("mommyExtendedUntil",4*60).apply();
+              Toast.makeText(this,"Mommy cutoff extended to 4:00 AM Pacific.",0).show();
+              home();
+            }).setNegativeButton("Keep 2:00 AM",(x,y)->{
+              getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();home();
+            }).show();
+        }else{
+          getSharedPreferences("f40",0).edit().remove("mommyExtendedUntil").apply();
+          new AlertDialog.Builder(this).setTitle(PROFILE_NAMES[w])
+            .setMessage(cutoffDescription(w)+"\\nNo extensions are available for this profile.")
+            .setPositiveButton("Activate profile",(x,y)->home()).show();
+        }
+      }).setNegativeButton("Cancel",null).show();
   }
   @Override public boolean dispatchKeyEvent(KeyEvent e){
     if(e.getAction()==KeyEvent.ACTION_DOWN){if(e.getKeyCode()==KeyEvent.KEYCODE_HOME)return super.dispatchKeyEvent(e);if(e.getKeyCode()==KeyEvent.KEYCODE_BACK){home();return true;}if(e.getKeyCode()==KeyEvent.KEYCODE_MENU){if(selectedPackage!=null&&!selectedPackage.isEmpty()){try{ApplicationInfo ai=getPackageManager().getApplicationInfo(selectedPackage,0);appMenu(new AppInfo(ai.loadLabel(getPackageManager()).toString(),selectedPackage,ai.loadIcon(getPackageManager())));return true;}catch(Exception ignored){}}}}
