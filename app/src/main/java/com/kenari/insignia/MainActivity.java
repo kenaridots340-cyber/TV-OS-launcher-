@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
   }
   private void home(){
     init("TUESDAY  •  1080p FULL HD  •  "+layout);
-    ImageView bg=new ImageView(this);bg.setImageResource(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)]);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.28f);
+    ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){bg.setImageResource(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)]);}}else bg.setImageResource(wallpapers[Math.min(wallpaperIndex,wallpapers.length-1)]);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.48f);
     FrameLayout hero=new FrameLayout(this);hero.setBackground(shape(0xff081635,cyan,26));FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,0);hp.height=0;
     LinearLayout.LayoutParams hparams=new LinearLayout.LayoutParams(-1,0,1);hparams.bottomMargin=12;
     TextView heroText=txt("KIA\n2012 CARNIVAL  /  SEDONA\nJET BLACK  •  NEON CITY",30,Color.WHITE);
@@ -74,6 +74,7 @@ public class MainActivity extends Activity {
   private void dockApps(ArrayList<AppInfo> apps){
     LinearLayout row=new LinearLayout(this);rowsHost.addView(row,new LinearLayout.LayoutParams(-1,0,1));
     int count=Math.min(apps.size(),7);for(int i=0;i<count;i++)row.addView(appTile(apps.get(i)),new LinearLayout.LayoutParams(0,-1,1));
+    if(apps.size()>7){LinearLayout second=new LinearLayout(this);rowsHost.addView(second,new LinearLayout.LayoutParams(-1,0,1));for(int i=7;i<Math.min(apps.size(),14);i++)second.addView(appTile(apps.get(i)),new LinearLayout.LayoutParams(0,-1,1));}
   }
   private View appTile(AppInfo a){
     LinearLayout tile=new LinearLayout(this);tile.setOrientation(1);tile.setGravity(Gravity.CENTER);tile.setPadding(5,5,5,5);tile.setFocusable(true);tile.setFocusableInTouchMode(true);
@@ -104,7 +105,7 @@ public class MainActivity extends Activity {
   private void chooseIcon(String pkg){selectedPackage=pkg;Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,10);}
   private void pickIcon(){ArrayList<AppInfo>a=installedApps(getPackageManager());String[]n=new String[a.size()];for(int i=0;i<a.size();i++)n[i]=a.get(i).name;new AlertDialog.Builder(this).setTitle("Choose app for custom icon").setItems(n,(d,w)->chooseIcon(a.get(w).pkg)).show();}
   private void pickWallpaper(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,11);}
-  @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res!=RESULT_OK||data==null||data.getData()==null)return;Uri u=data.getData();try{getContentResolver().takePersistableUriPermission(u,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}if(req==10){customIcons.put(selectedPackage,u);home();}if(req==11){getSharedPreferences("f40",0).edit().putString("customWallpaper",u.toString()).apply();new AlertDialog.Builder(this).setMessage("Wallpaper imported. It will appear as your custom wallpaper on Home.").setPositiveButton("Apply",(d,w)->{wallpaperIndex=0;home();}).show();}}
+  @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res!=RESULT_OK||data==null||data.getData()==null)return;Uri u=data.getData();try{getContentResolver().takePersistableUriPermission(u,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}if(req==10){customIcons.put(selectedPackage,u);home();}if(req==11){getSharedPreferences("f40",0).edit().putString("customWallpaper",u.toString()).apply();wallpaperIndex=0;home();Toast.makeText(this,"Custom wallpaper applied.",0).show();}}
   @Override public boolean dispatchKeyEvent(KeyEvent e){
     if(e.getAction()==KeyEvent.ACTION_DOWN){if(e.getKeyCode()==KeyEvent.KEYCODE_HOME)return super.dispatchKeyEvent(e);if(e.getKeyCode()==KeyEvent.KEYCODE_BACK){home();return true;}if(e.getKeyCode()==KeyEvent.KEYCODE_MENU){if(selectedPackage!=null&&!selectedPackage.isEmpty()){try{ApplicationInfo ai=getPackageManager().getApplicationInfo(selectedPackage,0);appMenu(new AppInfo(ai.loadLabel(getPackageManager()).toString(),selectedPackage,ai.loadIcon(getPackageManager())));return true;}catch(Exception ignored){}}}}
     return super.dispatchKeyEvent(e);
