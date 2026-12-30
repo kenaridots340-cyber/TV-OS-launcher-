@@ -6,7 +6,7 @@ android {
         applicationId 'com.kenari.insignia'
         minSdk 23
         targetSdk 28
-        versionCode 2
-        versionName '27.2.2'
+        versionCode 3
+        versionName '27.3'
     }
 }
