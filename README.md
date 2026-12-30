@@ -1,19 +1,12 @@
 # Insignia F40 — tvOS 27.2 Custom Edition
 
-A clickable, remote-friendly visual concept for an Android TV / Fire TV launcher designed around the Insignia F40 Full HD screen.
-
-[![Open the clickable Insignia F40 home screen](assets/insignia-f40-clickable.svg)](index.html)
+[![Open the clickable home screen](docs/insignia-f40-clickable.svg)](index.html)
 
 **[Open the clickable project preview](index.html)**
 
-## Included
-- Clickable SVG home-screen artwork with working section links.
-- Responsive preview page with TV/streaming, browser, photos, apps, Kia theme, wallpaper gallery and settings sections.
-- Latest uploaded Android 17 bubble artwork used as the newest visual direction: cyan, blue, violet and magenta glass-like bubbles.
-- Jet Black 2012 Kia Carnival / Kia Sedona visual theme.
+Android TV / Fire TV launcher inspired by the supplied Insignia F40 artwork. Includes a remote-friendly home screen, launcher shortcuts, a wallpaper gallery screen, settings screen, and a built-in Android WebView browser with Google Search/address entry/back/forward navigation. Designed for a 1920 × 1080 Full HD presentation. The Jet Black 2012 Kia Carnival / Kia Sedona is represented as the household car.
 
-## Compatibility
-This repository currently contains a visual/web preview, not an installable APK. An Android APK can target compatible Android TV / Fire TV devices, but cannot install on an Apple TV HD running tvOS. The real browser and native launcher behavior still need to be implemented and compiled with the Android SDK.
+## Build
+GitHub **Actions → Build Insignia F40 APK → Run workflow**. The workflow compiles `app-debug.apk` and creates a source ZIP, then uploads both as the `Insignia-F40-tvOS-Custom-Edition` artifact. The APK uses Android's standard debug signing and is for personal testing.
 
-## Repository
-`kenaridots340-cyber/TV-OS-launcher-`
+Target: Android TV / Fire TV, API 23+. Fire OS remains installed. Whether the launcher can become the default HOME app is device/firmware-dependent. This is not Apple's tvOS and cannot install on Apple TV HD. The browser uses Android System WebView, not Safari or Apple's WebKit engine. Some app tiles require the corresponding Android package to be installed.
