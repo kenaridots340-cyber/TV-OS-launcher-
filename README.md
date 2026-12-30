@@ -1,24 +1,17 @@
-# Insignia F40 — tvOS-inspired Android TV launcher
+# Insignia F40 — tvOS Custom Edition 27.3
 
-## Version 27.3
-This is a native Android/Fire TV launcher inspired by the supplied design references. It is not Apple tvOS and cannot replace the Fire OS system shell unless the device firmware exposes a supported default Home selection.
+Native Android TV / Fire TV launcher with a tvOS-inspired UI. The project includes six layout presets, installed TV app discovery, D-pad focus, long-press app actions, persistent app rename/order/hide state, custom icon import, custom wallpaper import, home and TV Settings shortcuts, screen-time profile settings, and an in-app tvOS setup/installer screen.
 
-## Household screen-time profile feature
-Configured Pacific-time schedules:
-- Baby Dave: 3:00 PM, no extension.
-- Kenari: 6:00 PM, no extension.
-- Mommy: 2:00 AM, with an in-app extension setting up to 4:00 AM.
+## Household screen-time schedule
 
-The 27.3 app implements an in-launcher cutoff screen with a periodic foreground check and Mommy-only extension control. **This is not system-wide enforcement.** Android/Fire OS does not let an ordinary third-party launcher forcibly lock the entire device, stop other apps, or reliably seize the Home button. A real household-wide cutoff must also be configured in Fire TV/Amazon parental controls or a parent-managed device-control feature. Do not treat the in-app lock as a substitute for OS-level parental controls.
+All cutoff times are America/Los_Angeles (Pacific Time), as recorded for the household:
+- Baby Dave: 3:00 PM daily; no extension.
+- Kenari: 6:00 PM daily; no extension.
+- Mommy: 2:00 AM daily; a Mommy-only extension may be set to 3:00 AM or 4:00 AM.
+- Mommy controls the household profiles from Settings → Screen-time profiles.
 
-## Other features
-- Six selectable launcher layouts.
-- Installed TV app discovery and launching.
-- Remote focus navigation and app long-press menu.
-- Rename, hide, move and custom icon assignments.
-- Custom wallpaper import via Android document picker.
-- Launcher settings and Android TV settings shortcuts.
-- Android TV / Fire TV target, Full HD interface.
+Important limitation: this is app-level enforcement. Android/Fire OS does not allow an ordinary third-party app to enforce a device-wide lock after its process is stopped, nor reliably block the system Home button, uninstall, alternate profiles, or other apps. Fire TV firmware may not expose third-party default Home selection. For fully authoritative household device restrictions, use the TV/streamer's supported parental controls or supervised account controls in addition to this app. The app does not claim device-administrator or system privileges.
 
 ## Build and release
-GitHub Actions builds a debug-signed test APK and source ZIP. On success, the workflow publishes both as assets for GitHub Release tag `27.3`. Debug signing is suitable for sideload testing, not a trusted public production distribution.
+
+GitHub Actions builds the debug APK and source ZIP. A successful run publishes a GitHub Release tagged `27.3`. The APK size depends on compiler output, resources and dependencies; 69.7 MB is a target request, not a build guarantee. This app is an Android launcher inspired by tvOS; it is not Apple's tvOS and cannot be installed on Apple TV hardware.
