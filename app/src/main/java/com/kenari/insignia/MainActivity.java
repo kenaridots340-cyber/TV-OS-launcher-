@@ -1,18 +1,55 @@
 package com.kenari.insignia;
-import android.app.*;import android.os.*;import android.graphics.Color;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.view.inputmethod.*;import android.webkit.*;import android.widget.*;import android.net.Uri;
-public class MainActivity extends Activity{
- LinearLayout page;FrameLayout root;WebView web;EditText url;int cyan=0xff35dfff;
- GradientDrawable bg(int c,int s){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(22);d.setStroke(2,s);return d;}
- TextView label(String s,int z,int c){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);t.setGravity(17);return t;}
- Button tile(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(-1);b.setTextSize(18);b.setFocusable(true);b.setBackground(bg(0xee10254d,0xff257ac6));b.setOnFocusChangeListener((v,f)->v.setBackground(bg(f?0xff134c83:0xee10254d,f?cyan:0xff257ac6)));return b;}
- void base(String title){root=new FrameLayout(this);root.setBackgroundColor(0xff030817);setContentView(root);page=new LinearLayout(this);page.setPadding(30,18,30,22);page.setOrientation(1);root.addView(page,new FrameLayout.LayoutParams(-1,-1));TextView top=label("INSIGNIA F40   |   tvOS 27.2 CUSTOM EDITION",25,-1);page.addView(top,new LinearLayout.LayoutParams(-1,55));TextView h=label(title,23,cyan);page.addView(h,new LinearLayout.LayoutParams(-1,48));}
- void buttonRow(String[] names,String[] actions){LinearLayout row=new LinearLayout(this);for(int i=0;i<names.length;i++){final String a=actions[i];Button b=tile(names[i]);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,105,1);p.setMargins(5,4,5,4);row.addView(b,p);b.setOnClickListener(v->act(a));}page.addView(row);}
- void act(String a){switch(a){case"browser":browser();break;case"gallery":gallery();break;case"settings":settings();break;case"home":home();break;default:try{String pkg=a.equals("youtube")?"com.google.android.youtube.tv":a.equals("netflix")?"com.netflix.ninja":a.equals("prime")?"com.amazon.avod.thirdpartyclient":"";if(!pkg.isEmpty()){android.content.Intent i=getPackageManager().getLaunchIntentForPackage(pkg);if(i!=null){startActivity(i);return;}}}catch(Exception ignored){}base("App shortcut");page.addView(label("Install the corresponding app on Fire TV to activate this shortcut.",21,-1));buttonRow(new String[]{"HOME"},new String[]{"home"});}}
- @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);home();}
- void home(){web=null;base("Jet Black 2012 Kia Carnival / Kia Sedona  •  Full HD");TextView hero=label("KIA\nJET BLACK CARNIVAL / SEDONA\nNEON CITY • 1080p",29,-1);hero.setBackground(bg(0xff10214a,cyan));page.addView(hero,new LinearLayout.LayoutParams(-1,0,1));page.addView(label("FAVORITES",15,cyan));buttonRow(new String[]{" TV","Photos","App Store","Music"},new String[]{"tv","gallery","apps","music"});buttonRow(new String[]{"Cyber Browser","Aurora Store","Wallpapers","Settings"},new String[]{"browser","apps","gallery","settings"});buttonRow(new String[]{"YouTube","Netflix","Prime Video","HOME"},new String[]{"youtube","netflix","prime","home"});page.getChildAt(2).requestFocus();}
- void gallery(){web=null;base("Wallpapers");String[] names={"Android 17 Bubble Glass","Kia Neon City","ONN Neon City","Crystal City","Good Things Ahead","Cyber Browser"};for(String n:names)page.addView(label(n,22,-1),new LinearLayout.LayoutParams(-1,65));buttonRow(new String[]{"HOME"},new String[]{"home"});}
- void settings(){web=null;base("Settings");for(String n:new String[]{"Display target: 1920 × 1080","Platform: Android TV / Fire TV","Browser: Android System WebView","Fire OS remains intact","Launcher can be selected as HOME if device permits"})page.addView(label(n,20,-1),new LinearLayout.LayoutParams(-1,55));buttonRow(new String[]{"HOME"},new String[]{"home"});}
- void browser(){base("Cyber Browser • Google Search");LinearLayout bar=new LinearLayout(this);url=new EditText(this);url.setSingleLine(true);url.setText("https://www.google.com");url.setTextColor(-1);url.setHint("Search Google or enter a URL");bar.addView(url,new LinearLayout.LayoutParams(0,58,1));Button go=tile("GO");bar.addView(go,new LinearLayout.LayoutParams(100,58));page.addView(bar);web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.setWebViewClient(new WebViewClient());web.setWebChromeClient(new WebChromeClient());page.addView(web,new LinearLayout.LayoutParams(-1,0,1));go.setOnClickListener(v->navigate());url.setOnEditorActionListener((v,id,e)->{navigate();return true;});buttonRow(new String[]{"HOME","BACK","FORWARD"},new String[]{"home","back","forward"});navigate();go.requestFocus();}
- void navigate(){if(web==null||url==null)return;String s=url.getText().toString().trim();if(s.contains(" ")||!s.contains("."))s="https://www.google.com/search?q="+Uri.encode(s);else if(!s.startsWith("http"))s="https://"+s;web.loadUrl(s);}
- @Override public boolean onKeyDown(int k,KeyEvent e){if(k==4){if(web!=null&&web.canGoBack()){web.goBack();return true;}home();return true;}if(web!=null&&k==KeyEvent.KEYCODE_DPAD_LEFT&&web.canGoBack()){web.goBack();return true;}if(web!=null&&k==KeyEvent.KEYCODE_DPAD_RIGHT&&web.canGoForward()){web.goForward();return true;}return super.onKeyDown(k,e);}
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.*;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.view.WindowManager;
+import android.widget.Toast;
+
+public class MainActivity extends Activity {
+  private WebView web;
+  @Override public void onCreate(Bundle state) {
+    super.onCreate(state);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    getWindow().getDecorView().setSystemUiVisibility( ViewFlags );
+    web = new WebView(this);
+    web.setBackgroundColor(0xff030817);
+    web.setFocusable(true);
+    web.setFocusableInTouchMode(true);
+    WebSettings settings = web.getSettings();
+    settings.setJavaScriptEnabled(true);
+    settings.setDomStorageEnabled(true);
+    settings.setAllowFileAccess(true);
+    settings.setMediaPlaybackRequiresUserGesture(false);
+    web.setWebViewClient(new WebViewClient());
+    web.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+    setContentView(web);
+    web.loadUrl("file:///android_asset/home.html");
+  }
+  private static final int ViewFlags = 5894 | 1024 | 512;
+  public class AndroidBridge {
+    @JavascriptInterface public void launch(String packageName) {
+      runOnUiThread(() -> {
+        try {
+          Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
+          if (intent != null) startActivity(intent);
+          else Toast.makeText(MainActivity.this, "That app is not installed.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+          Toast.makeText(MainActivity.this, "Unable to open that app.", Toast.LENGTH_SHORT).show();
+        }
+      });
+    }
+    @JavascriptInterface public void openUrl(String url) {
+      runOnUiThread(() -> {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception e) { Toast.makeText(MainActivity.this, "No browser available.", Toast.LENGTH_SHORT).show(); }
+      });
+    }
+  }
+  @Override public void onBackPressed() {
+    if (web != null) web.evaluateJavascript("home()", null);
+    else super.onBackPressed();
+  }
 }
