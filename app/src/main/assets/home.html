@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Insignia F40 • tvOS Custom Edition</title>
+<style>
+:root{--cyan:#20dfff;--blue:#147cff;--pink:#f04acb;--glass:rgba(5,13,35,.76)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817;color:#fff;font-family:Arial,Helvetica,sans-serif}
+body{background:radial-gradient(ellipse at 52% 32%,#16478d 0,#091b49 36%,#030817 78%)}
+#app{height:100%;display:flex;flex-direction:column;padding:1.8vh 2.5vw 2vh;gap:1.2vh}
+header{height:9vh;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.brand{font-size:clamp(20px,3vw,42px);letter-spacing:.12em;font-weight:300}.brand b{color:#398cff;font-style:italic}.edition{text-align:center;font-size:clamp(17px,2.4vw,34px);font-weight:600}.edition small{display:block;font-size:11px;letter-spacing:.16em;color:#c9eaff}
+.status{font-size:clamp(12px,1.2vw,18px);text-align:right;color:#e7f5ff}
+.hero{height:38vh;min-height:210px;position:relative;overflow:hidden;border-radius:20px;border:1px solid #247cff80;background:linear-gradient(100deg,rgba(3,9,25,.94),rgba(5,20,62,.52) 50%,rgba(5,8,26,.2)),radial-gradient(ellipse at 72% 35%,#1466a5 0,#10104a 45%,#050a20 78%);box-shadow:0 0 30px #007bff40}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 5%,#1bbcff13 5.2% 5.35%),linear-gradient(180deg,transparent 68%,#00cfff38);clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
+.city{position:absolute;inset:0 0 0 35%;display:flex;align-items:end;gap:1.4%;opacity:.85}
+.tower{width:7%;height:70%;background:linear-gradient(90deg,#07132e,#153c83,#061027);border:1px solid #1e9fff;box-shadow:0 0 18px #0b9cff;position:relative}.tower:nth-child(2n){height:90%;width:9%;border-color:#ec3fa9;box-shadow:0 0 16px #f03eae}.tower:nth-child(3n){height:58%;border-color:#00e6a0;box-shadow:0 0 16px #00e6a0}.tower:after{content:"";position:absolute;inset:8% 20%;background:repeating-linear-gradient(0deg,#16dfff 0 3px,transparent 3px 13px)}
+.hero-copy{position:absolute;left:4%;top:12%;z-index:2}.hero-copy .kia{font-size:clamp(30px,4vw,58px);font-weight:900;letter-spacing:.08em}.hero-copy h1{font-size:clamp(20px,2.3vw,34px);margin:8px 0}.hero-copy p{font-size:clamp(12px,1.3vw,18px);color:#d4eaff;margin:4px 0}.car{position:absolute;z-index:2;right:8%;bottom:8%;width:48%;height:44%;filter:drop-shadow(0 10px 12px #000)}
+.car svg{width:100%;height:100%}.tag{display:inline-block;margin-top:10px;padding:7px 16px;border:1px solid #68bfff;border-radius:30px;background:#071a3c;color:#fff;font-weight:bold}
+.section-title{font-size:clamp(12px,1.15vw,17px);letter-spacing:.16em;color:#9edfff;margin:0 0 .5vh 4px}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:1vw;flex-shrink:0}
+.tile{height:12.8vh;min-height:74px;border-radius:18px;border:1px solid #6dafff66;background:linear-gradient(145deg,#152d66,#10132e 75%);box-shadow:0 8px 24px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:white;cursor:pointer;transition:.15s}
+.tile .ico{font-size:clamp(25px,3.4vw,48px);line-height:1}.tile span:last-child{font-size:clamp(10px,1.05vw,15px);font-weight:600}.tile:focus,.tile.selected{outline:none;border:3px solid var(--cyan);box-shadow:0 0 22px #17cfff,0 0 45px #147cff77;transform:scale(1.045);background:linear-gradient(145deg,#263d88,#191144)}
+.tile:nth-child(2){background:linear-gradient(145deg,#fbfbff,#c9d7ff);color:#1b2361}.tile:nth-child(3){background:linear-gradient(145deg,#178aff,#103dbe)}.tile:nth-child(4){background:linear-gradient(145deg,#ff4a79,#b5094b)}.tile:nth-child(5){background:linear-gradient(145deg,#9b42ff,#4510a2)}.tile:nth-child(6){background:linear-gradient(145deg,#19d4d4,#006a9c)}.tile:nth-child(7){background:linear-gradient(145deg,#515c76,#111a31)}
+.lower{display:grid;grid-template-columns:repeat(7,1fr);gap:1vw;flex:1;min-height:82px}
+.shortcut{border-radius:16px;border:1px solid #4e8dcb88;background:linear-gradient(145deg,#101b3b,#050914);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:5px;cursor:pointer;color:white}
+.shortcut strong{font-size:clamp(12px,1.35vw,20px)}.shortcut small{font-size:clamp(9px,.9vw,13px);color:#9ccfff}.shortcut:focus{outline:3px solid var(--pink);box-shadow:0 0 18px #f04acb}
+footer{text-align:center;color:#7196c4;font-size:10px;letter-spacing:.12em}
+#screen{display:none;position:absolute;inset:0;background:radial-gradient(ellipse at top,#173c80,#030817 72%);z-index:10;padding:5vh 5vw}
+#screen h1{font-size:34px;color:#9feaff}#screen p{font-size:20px;color:#d5e8ff}.screen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.screen-btn{padding:24px;border-radius:16px;background:#102858;border:1px solid #29cfff;color:white;font-size:20px}.screen-btn:focus{outline:3px solid #f04acb}
+#browserbox{display:none;position:absolute;inset:0;background:#050b1c;z-index:12;padding:3vh 3vw}#browserbox input{width:78%;padding:14px;font-size:20px}#browserbox button{padding:14px 22px;font-size:18px}#browserbox iframe{width:100%;height:76vh;margin-top:15px;background:white}
+</style></head>
+<body><main id="app">
+<header><div class="brand">INSIGNIA <b>F40</b></div><div class="edition"> tvOS 27.2<small>CUSTOM EDITION</small></div><div class="status">◉ Wi-Fi &nbsp; 1080p Full HD<br><span id="clock">3:00 PM</span> &nbsp; ◉</div></header>
+<section class="hero"><div class="city"><i class="tower"></i><i class="tower"></i><i class="tower"></i><i class="tower"></i><i class="tower"></i><i class="tower"></i><i class="tower"></i><i class="tower"></i></div><div class="hero-copy"><div class="kia">KIA</div><h1>2012 Kia Carnival<br>Kia Sedona</h1><p>HOUSEHOLD CAR · JET BLACK</p><span class="tag">NEON CITY EDITION</span></div>
+<div class="car"><svg viewBox="0 0 650 230" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="body" x2="0" y2="1"><stop stop-color="#4a5b77"/><stop offset=".25" stop-color="#080d18"/><stop offset=".8" stop-color="#02040a"/><stop offset="1" stop-color="#1b2639"/></linearGradient><linearGradient id="glass"><stop stop-color="#0b2d59"/><stop offset="1" stop-color="#030814"/></linearGradient></defs><path d="M52 145 L84 95 Q110 72 180 65 L270 27 Q306 12 380 20 L474 66 Q525 75 560 105 L602 133 L620 175 L580 190 L55 190 L30 171Z" fill="url(#body)" stroke="#6ca9df" stroke-width="4"/><path d="M183 66 L281 31 Q310 22 372 28 L448 67Z" fill="url(#glass)" stroke="#7dbbff" stroke-width="3"/><path d="M462 75 L518 111 L348 111 L386 74Z" fill="url(#glass)" stroke="#5798dc" stroke-width="3"/><path d="M74 111 L175 77 L171 111Z" fill="#12294c" stroke="#5c9fe5" stroke-width="2"/><path d="M40 145 L105 139 L94 158 L38 160Z" fill="#d8f6ff"/><path d="M565 131 L613 145 L607 160 L566 155Z" fill="#ffdc9c"/><path d="M95 177 H565" stroke="#168bff" stroke-width="5"/><circle cx="166" cy="180" r="43" fill="#060912" stroke="#829bb8" stroke-width="8"/><circle cx="166" cy="180" r="21" fill="#263d5c" stroke="#c3e3ff" stroke-width="5"/><circle cx="492" cy="180" r="43" fill="#060912" stroke="#829bb8" stroke-width="8"/><circle cx="492" cy="180" r="21" fill="#263d5c" stroke="#c3e3ff" stroke-width="5"/><text x="320" y="144" fill="#b9dfff" font-size="19" text-anchor="middle">KIA</text></svg></div></section>
+<div class="section-title">APPLE TV · FAVORITES</div><nav class="tiles" id="mainTiles">
+<button class="tile" onclick="show('tv')"><span class="ico">tv</span><span>Apple TV</span></button>
+<button class="tile" onclick="show('photos')"><span class="ico">🌈</span><span>Photos</span></button>
+<button class="tile" onclick="show('apps')"><span class="ico">A</span><span>App Store</span></button>
+<button class="tile" onclick="show('music')"><span class="ico">♫</span><span>Music</span></button>
+<button class="tile" onclick="show('podcasts')"><span class="ico">◉</span><span>Podcasts</span></button>
+<button class="tile" onclick="openBrowser()"><span class="ico">▣</span><span>Cyber Browser</span></button>
+<button class="tile" onclick="show('settings')"><span class="ico">⚙</span><span>Settings</span></button>
+</nav>
+<div class="section-title">YOUR APPS & COLLECTIONS</div><nav class="lower">
+<button class="shortcut" onclick="show('kia')"><strong> KIA · 2012 </strong><small>Carnival / Sedona</small></button>
+<button class="shortcut" onclick="show('wallpapers')"><strong>Wallpapers</strong><small>Neon collection</small></button>
+<button class="shortcut" onclick="launch('com.google.android.youtube.tv')"><strong>YouTube</strong><small>Open app</small></button>
+<button class="shortcut" onclick="launch('com.netflix.ninja')"><strong>NETFLIX</strong><small>Open app</small></button>
+<button class="shortcut" onclick="launch('com.amazon.avod.thirdpartyclient')"><strong>prime video</strong><small>Open app</small></button>
+<button class="shortcut" onclick="launch('com.hulu.plus')"><strong>hulu</strong><small>Open app</small></button>
+<button class="shortcut" onclick="show('about')"><strong>About F40</strong><small>Custom edition</small></button>
+</nav><footer>INSIGNIA F40 CUSTOM EDITION · ANDROID TV / FIRE TV · FULL HD 1920 × 1080</footer></main>
+<section id="screen"><h1 id="screenTitle"></h1><p id="screenText"></p><div class="screen-grid" id="screenGrid"></div><button class="screen-btn" onclick="home()">⌂ HOME</button></section>
+<section id="browserbox"><h1>Cyber Browser</h1><input id="address" value="https://www.google.com" aria-label="Search or enter address"><button onclick="go()">GO</button><button onclick="closeBrowser()">HOME</button><iframe id="webframe" title="Browser content" src="https://www.google.com/webhp?igu=1"></iframe></section>
+<script>
+const pages={tv:['TV & Streaming','Choose a streaming app installed on your television.',['YouTube','Netflix','Prime Video','Hulu']],photos:['Photos','Your wallpaper collection.',['Android 17 Bubble Glass','Kia Neon City','ONN Neon City','Crystal City']],apps:['App Store','App shortcuts and installed apps.',['YouTube','Netflix','Prime Video','Hulu']],music:['Music','Music app shortcut.',['Open Music']],podcasts:['Podcasts','Podcast app shortcut.',['Open Podcasts']],settings:['Settings','Insignia F40 launcher preferences.',['Display: Full HD 1080p','Theme: Neon City','Platform: Android TV / Fire TV','About this launcher']],kia:['Kia Theme','Jet Black 2012 Kia Carnival / Kia Sedona — household car theme.',['Return Home']],wallpapers:['Wallpapers','Wallpaper collection based on the supplied household designs.',['Android 17 Bubble Glass','Kia Neon City','ONN Neon City','Samsung Crystal City','Good Things Ahead']],about:['About Insignia F40','tvOS-inspired custom launcher interface running as an Android application. This is not Apple system software.',['Version 27.2 Custom Edition','Target display: 1920 × 1080','Remote-friendly controls']]};
+function show(k){document.getElementById('app').style.display='none';document.getElementById('browserbox').style.display='none';let s=document.getElementById('screen');s.style.display='block';let p=pages[k]||pages.about;document.getElementById('screenTitle').textContent=p[0];document.getElementById('screenText').textContent=p[1];let g=document.getElementById('screenGrid');g.innerHTML='';p[2].forEach(n=>{let b=document.createElement('button');b.className='screen-btn';b.textContent=n;b.onclick=()=>n==='Return Home'?home():n==='Open Music'?launch('com.google.android.music'):show(k);g.appendChild(b)});s.querySelector('button').focus()}
+function home(){document.getElementById('screen').style.display='none';document.getElementById('browserbox').style.display='none';document.getElementById('app').style.display='flex';document.querySelector('#mainTiles button').focus()}
+function openBrowser(){document.getElementById('app').style.display='none';document.getElementById('screen').style.display='none';document.getElementById('browserbox').style.display='block';document.getElementById('address').focus()}
+function closeBrowser(){home()}
+function go(){let u=document.getElementById('address').value.trim();if(!u.includes('.')||u.includes(' '))u='https://www.google.com/search?q='+encodeURIComponent(u);else if(!u.startsWith('http'))u='https://'+u;document.getElementById('webframe').src=u}
+function launch(pkg){if(window.AndroidBridge)AndroidBridge.launch(pkg);else show('about')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){if(document.getElementById('browserbox').style.display==='block')closeBrowser();else home()}});
+document.getElementById('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+</script></body></html>
