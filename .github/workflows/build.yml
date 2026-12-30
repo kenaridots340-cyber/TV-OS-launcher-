@@ -21,20 +21,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build 27.3 APK
+      - name: Build APK
         working-directory: ${{ env.ROOT_DIR }}
         run: gradle --no-daemon --stacktrace assembleDebug
-      - name: Verify APK package exists
+      - name: Verify and stage release APK
         run: |
           test -s "$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          ls -lh "$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           cp "$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk" "$GITHUB_WORKSPACE/Insignia-F40-tvOS-27.3.apk"
+          ls -lh "$GITHUB_WORKSPACE/Insignia-F40-tvOS-27.3.apk"
       - name: Package source ZIP
         run: |
           cd "$ROOT_DIR"
           zip -qr "$GITHUB_WORKSPACE/Insignia-F40-tvOS-27.3-Source.zip" . -x '.git/*' '.gradle/*' '*/build/*'
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Insignia-F40-tvOS-27.3
           path: |
