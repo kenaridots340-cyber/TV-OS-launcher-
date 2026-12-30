@@ -1,12 +1,2 @@
 plugins { id 'com.android.application' }
-android {
-    namespace 'com.kenari.insignia'
-    compileSdk 35
-    defaultConfig {
-        applicationId 'com.kenari.insignia'
-        minSdk 23
-        targetSdk 32
-        versionCode 1
-        versionName '1.0.0'
-    }
-}
+android { namespace 'com.kenari.insignia'; compileSdk 35; defaultConfig { applicationId 'com.kenari.insignia'; minSdk 23; targetSdk 28; versionCode 1; versionName '27.2.1' } }
