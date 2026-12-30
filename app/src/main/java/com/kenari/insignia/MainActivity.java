@@ -81,9 +81,7 @@ public class MainActivity extends Activity {
     ImageView bg=new ImageView(this);Uri custom=Uri.parse(getSharedPreferences("f40",0).getString("customWallpaper","")); if(custom!=null&&!custom.toString().isEmpty()){try{bg.setImageURI(custom);}catch(Exception ex){}}else{bg.setImageDrawable(null);}bg.setBackground(shape(wallpaperColors[Math.min(wallpaperIndex,wallpaperColors.length-1)],cyan,26));bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.70f);
     FrameLayout hero=new FrameLayout(this);hero.setBackground(shape(0xff081635,cyan,26));FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,0);hp.height=0;
     LinearLayout.LayoutParams hparams=new LinearLayout.LayoutParams(-1,0,1);hparams.bottomMargin=12;
-    TextView heroText=txt("KIA
-2012 CARNIVAL  /  SEDONA
-JET BLACK  •  NEON CITY",30,Color.WHITE);
+    TextView heroText=txt("KIA\\n2012 CARNIVAL  /  SEDONA\\nJET BLACK  •  NEON CITY",30,Color.WHITE);
     hero.addView(bg,new FrameLayout.LayoutParams(-1,-1));hero.addView(heroText,new FrameLayout.LayoutParams(-1,-1));root.addView(hero,hparams);
     TextView section=txt("FAVORITES  •  HOLD OK / SELECT FOR APP OPTIONS",14,cyan);root.addView(section,new LinearLayout.LayoutParams(-1,32));
     rowsHost=new LinearLayout(this);rowsHost.setOrientation(1);root.addView(rowsHost,new LinearLayout.LayoutParams(-1,0,1));
@@ -155,14 +153,12 @@ JET BLACK  •  NEON CITY",30,Color.WHITE);
   private String cutoffDescription(int p){
     String[] times={"3:00 PM","6:00 PM","2:00 AM"};
     String[] limits={"No extension permitted","No extension permitted","Mommy may extend to 4:00 AM"};
-    return times[p]+" Pacific time\
-"+limits[p];
+    return times[p]+" Pacific time\\n"+limits[p];
   }
   private void showCutoffLock(){
     cutoffLocked=true;
     init("HOUSEHOLD SCREEN-TIME CUTOFF");
-    TextView title=txt("SCREEN TIME
-IS OVER",36,Color.WHITE);
+    TextView title=txt("SCREEN TIME\\nIS OVER",36,Color.WHITE);
     root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
     TextView msg=txt(homeProfile+" • "+cutoffDescription(Math.max(0,profileIndex(homeProfile))),22,0xffb8d8ff);
     root.addView(msg,new LinearLayout.LayoutParams(-1,90));
@@ -231,8 +227,7 @@ IS OVER",36,Color.WHITE);
   }
   private void showCutoffLock(){
     cutoffLocked=true;init("HOUSEHOLD SCREEN-TIME CUTOFF");
-    TextView title=txt("SCREEN TIME
-IS OVER",38,Color.WHITE);
+    TextView title=txt("SCREEN TIME\\nIS OVER",38,Color.WHITE);
     root.addView(title,new LinearLayout.LayoutParams(-1,0,1));
     String when=homeProfile.equals("Baby Dave")?"3:00 PM":homeProfile.equals("Kenari")?"6:00 PM":"2:00 AM";
     TextView msg=txt(homeProfile+" • cutoff "+when+" Pacific",24,0xffb8d8ff);
